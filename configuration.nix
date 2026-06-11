@@ -18,7 +18,12 @@
 
   # Configure network connections interactively with nmcli or nmtui.
   networking.networkmanager.enable = true;
-
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+  };
+  services.power-profiles-daemon.enable = true;
+  services.upower.enable = true;
   # Set your time zone.
   time.timeZone = "Asia/Shanghai";
   i18n.defaultLocale = "zh_CN.UTF-8";
@@ -53,10 +58,39 @@
   # services.xserver.enable = true;
 
   services.desktopManager.plasma6.enable = true;
-  services.displayManager.plasma-login-manager.enable = true;
-  
+  #services.displayManager.plasma-login-manager.enable = true;
+  programs.niri.enable = true;
+
+  services.greetd = {
+    enable = true;
+    settings = {
+      default_session = {
+        command = "${pkgs.tuigreet}/bin/tuigreet -t -r --cmd ${config.programs.niri.package}/bin/niri-session";
+        user = "greeter";
+      };
+    };
+  };
+
+# NixOS otherwise injects a stripped PATH via Environment= on the niri.service
+# unit which shadows the imported user-manager PATH. Disabling the default
+# lets niri inherit the full PATH set up by niri-session.
+systemd.user.services.niri.enableDefaultPath = false;
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
+    LIBVA_DRIVER_NAME = "iHD";
+  };
+  hardware.graphics = {
+    enable = true;
+    extraPackages = with pkgs; [
+      # Required for modern Intel GPUs (Xe iGPU and ARC)
+      intel-media-driver     # VA-API (iHD) userspace
+      vpl-gpu-rt             # oneVPL (QSV) runtime
+
+      # Optional (compute / tooling):
+      intel-compute-runtime  # OpenCL (NEO) + Level Zero for Arc/Xe
+      # NOTE: 'intel-ocl' also exists as a legacy package; not recommended for Arc/Xe.
+      # libvdpau-va-gl       # Only if you must run VDPAU-only apps
+    ];
   };
   # Configure keymap in X11
   # services.xserver.xkb.layout = "us";
@@ -91,7 +125,51 @@
 
   nixpkgs.config.allowUnfree = true;
   programs.firefox.enable = true;
+  programs.steam.enable = true;
+  fonts = {
+    packages = with pkgs;[
+      maple-mono.NF-CN-unhinted
+      noto-fonts
+      noto-fonts-cjk-sans
+      noto-fonts-color-emoji
+      inter
+      sarasa-gothic
+    ];
+    fontconfig = {
+      antialias = true;
+      hinting = {
+        enable = true;
+        style = "slight";
+      };
+      defaultFonts = {
+        sansSerif = [
+          "Inter"
+          "Noto Sans CJK SC"
+          "Noto Sans CJK TC"
+          "Noto Sans CJK JP"
+          "Noto Sans CJK KR"
+        ];
 
+        serif = [
+          "Noto Serif"
+          "Noto Serif CJK SC"
+          "Noto Serif CJK TC"
+          "Noto Serif CJK JP"
+          "Noto Serif CJK KR"
+        ];
+
+        monospace = [
+          "Sarasa Term SC"
+          "Sarasa Term TC"
+          "Sarasa Term J"
+        ];
+
+        emoji = [
+          "Noto Color Emoji"
+        ];
+      };
+    };
+  };
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
   environment.systemPackages = with pkgs; [
@@ -100,6 +178,10 @@
     fish
     wget
     git
+    foot
+    fastfetch
+    ntfs3g
+    xwayland-satellite
     google-chrome
   ];
   
@@ -137,6 +219,8 @@
 
       */
   };
+  #dolphin 需要这个
+  environment.etc."xdg/menus/applications.menu".source = "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";
   # Copy the NixOS configuration file and link it from the resulting system
   # (/run/current-system/configuration.nix). This is useful in case you
   # accidentally delete configuration.nix.

@@ -7,6 +7,10 @@
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    noctalia = {
+      url = "github:noctalia-dev/noctalia";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     daeuniverse.url = "github:daeuniverse/flake.nix";
   };
 
@@ -25,6 +29,11 @@
 	}
         inputs.daeuniverse.nixosModules.dae
         inputs.daeuniverse.nixosModules.daed
+	({ pkgs, ... }: {
+          environment.systemPackages = [
+            inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
+          ];
+        })
       ];
     }; 
 

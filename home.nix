@@ -1,6 +1,41 @@
 { config, pkgs, ... }:
 
 {
+  programs.git = {
+    enable = true;
+    settings = {   
+      user = {
+        name = "dilokomi";
+        email = "baka@dilokomi.moe";
+      };
+      init = {
+        defaultBranch = "main";
+      };
+      core = {
+        editor = "nvim";
+      };
+    };
+  };
+  programs.foot = {
+    enable = true;
+    # server.enable = true;
+    settings = {
+      main = {
+	font = "Maple Mono NF CN:size=14";
+	include="~/.config/foot/themes/noctalia";
+      };
+      colors-dark = {
+	alpha = "0.8";
+	blur = "yes";
+      };
+    };
+  };
+  xdg.configFile."niri/config.kdl" = {
+    source =  ./niri/config.kdl;
+    force = true;
+  };
+
+  #xdg.configFile."niri/config.kdl".source = ./config.kdl;
   # This value determines the Home Manager release that your
   # configuration is compatible with. This helps avoid breakage
   # when a new Home Manager release introduces backwards
