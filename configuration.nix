@@ -13,7 +13,11 @@
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-
+  boot.kernelParams = [
+    "quiet"
+    "splash"
+    "loglevel=3"
+  ];
   networking.hostName = "nixos"; # Define your hostname.
 
   # Configure network connections interactively with nmcli or nmtui.
@@ -125,7 +129,12 @@ systemd.user.services.niri.enableDefaultPath = false;
 
   nixpkgs.config.allowUnfree = true;
   programs.firefox.enable = true;
-  programs.steam.enable = true;
+  programs.steam = {
+    enable = true;
+    package = pkgs.steam.override {
+      extraArgs = "-system-composer";
+    };
+  };
   fonts = {
     packages = with pkgs;[
       maple-mono.NF-CN-unhinted

@@ -16,6 +16,19 @@
       };
     };
   };
+  programs.ssh = {
+    enable = true;
+    enableDefaultConfig = false;
+    settings = {
+      "Host github.com" = {
+        hostname = "ssh.github.com";
+        user = "git";
+        port = 443;
+        identityFile = "~/.ssh/github";
+        identitiesOnly = true;
+      };
+    };
+  };
   programs.foot = {
     enable = true;
     # server.enable = true;
